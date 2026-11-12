@@ -81,7 +81,22 @@ m_totalWaitTime(0.0)
 
 MainWindow::~MainWindow(){}
 
+void MainWindow::validateParameters() const {
+    if (m_minArrival->value() > m_maxArrival->value()) {
+        throw ParamException("Мин. интервал прихода больше максимального");
+    }
+    if (m_minService->value() > m_maxService->value()) {
+        throw ParamException("Мин. интервал обслуживания больше максимального");
+    }
+}
+
 void MainWindow::onStartClicked() {
+    try {
+        validateParameters();
+    } catch (const ParamException& e) {
+        m_statusLabel->setText(QString("Ошибка: ") + QString::fromUtf8(e.what()));
+        return;
+    }
     m_processedCount = 0;
     m_takenCount = 0;
     m_totalWaitTime = 0.0;
@@ -164,32 +179,38 @@ void MainWindow::onTimerStep() {
         m_nextArrivalTime = m_currentTime + interval;
     }
 
-    if (!m_queue.isEmpty()) {
-        int freeChannel = -1;//пока никого нет
+    try {
+        if (!m_queue.isEmpty()) {
+            int freeChannel = -1;//пока никого нет
 
-        for (int i = 0; i < static_cast<int>(m_channels.size()); i++) {
-            if (!m_channels[i].isBusy()) {
-                freeChannel = i;
-                break;
+            for (int i = 0; i < static_cast<int>(m_channels.size()); i++) {
+                if (!m_channels[i].isBusy()) {
+                    freeChannel = i;
+                    break;
+                }
+            }
+            if (freeChannel != -1) {
+                Request req = m_queue.front();
+                m_queue.pop();
+
+                double wait = m_currentTime - req.getArrivalTime();
+                m_totalWaitTime += wait;
+                m_takenCount++;
+
+                std::uniform_real_distribution<double> dist(m_minServiceValue, m_maxServiceValue);
+                double duration = dist(m_gen);
+                m_channels[freeChannel].takeRequest(req, m_currentTime,duration);
+                if (m_logFile->isOpen()) {
+                    QTextStream out(m_logFile);
+                    out << "Взята заявка №" << req.getId()
+                    << " (" << priorityText(req.getPriority()) << ")\n";
+                }
             }
         }
-        if (freeChannel != -1) {
-            Request req = m_queue.front();
-            m_queue.pop();
-
-            double wait = m_currentTime - req.getArrivalTime();
-            m_totalWaitTime += wait;
-            m_takenCount++;
-
-            std::uniform_real_distribution<double> dist(m_minServiceValue, m_maxServiceValue);
-            double duration = dist(m_gen);
-            m_channels[freeChannel].takeRequest(req, m_currentTime,duration);
-            if (m_logFile->isOpen()) {
-                QTextStream out(m_logFile);
-                out << "Взята заявка №" << req.getId()
-                << " (" << priorityText(req.getPriority()) << ")\n";
-            }
-        }
+    } catch (const QueueException& e) {//страховка
+        m_statusLabel->setText(QString("Ошибка: ") + QString::fromUtf8(e.what()));
+        m_timer->stop();
+        return;
     }
 
     int busy = 0;
@@ -213,4 +234,3 @@ void MainWindow::onTimerStep() {
     }
 
 }
-

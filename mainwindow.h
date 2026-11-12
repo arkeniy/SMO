@@ -1,6 +1,7 @@
 #ifndef SMO_MAINWINDOW_H
 #define SMO_MAINWINDOW_H
 
+#include <exception>
 #include <random>
 #include <vector>
 #include <QSpinBox>
@@ -13,6 +14,16 @@
 
 #include "Queue.h"
 #include "ServiceChannel.h"
+
+class ParamException : public std::exception {
+    public:
+    ParamException(const char* message) : m_message(message) {}
+    const char* what() const noexcept override {
+        return m_message;
+    }
+    private:
+    const char* m_message;
+};
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -27,6 +38,7 @@ class MainWindow : public QMainWindow {
     void onTimerStep();
 
     private:
+    void validateParameters() const;
     std:: mt19937 m_gen;
     QFile *m_logFile;
     QPushButton *m_startButton;

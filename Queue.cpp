@@ -41,7 +41,9 @@ void Queue::push(const Request& req) {
 }
 
 void Queue::pop() {
-    if (isEmpty()) return;
+    if (isEmpty()) {
+        throw QueueException();
+    }
     Node* temp = m_head;
     m_head = m_head->m_next;
     delete temp;
@@ -52,7 +54,7 @@ void Queue::pop() {
 }
 const Request& Queue::front() const {
     if (isEmpty()) {
-        throw std::out_of_range("Queue is empty");
+        throw QueueException();
     }
     return m_head->m_data;
 }

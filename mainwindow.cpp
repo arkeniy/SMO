@@ -7,11 +7,11 @@
 #include <QTextStream>
 
 namespace {
-    QString priorityText(Priority p) {
+    QString priorityText(Request::Priority p) {
         switch (p) {
-            case Priority::High:   return "высокий";
-            case Priority::Medium: return "средний";
-            case Priority::Low:    return "низкий";
+            case Request::Priority::High:   return "высокий";
+            case Request::Priority::Medium: return "средний";
+            case Request::Priority::Low:    return "низкий";
         }
         return "?";
     }
@@ -152,13 +152,13 @@ void MainWindow::onTimerStep() {
         std::uniform_real_distribution<double> distPrio(0.0, 1.0);
         double u = distPrio(m_gen);
 
-        Priority priority;
+        Request::Priority priority;
         if (u < 0.10) {
-            priority = Priority::High;
+            priority = Request::Priority::High;
         } else if (u < 0.40) {
-            priority = Priority::Medium;
+            priority = Request::Priority::Medium;
         } else {
-            priority = Priority::Low;
+            priority = Request::Priority::Low;
         }
 
         if (static_cast<int>(m_queue.getSize()) < m_maxQueueValue) {

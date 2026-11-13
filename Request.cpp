@@ -2,11 +2,11 @@
 #include "Request.h"
 
 namespace {
-    std::string priorityName(Priority p) {
+    std::string priorityName(Request::Priority p) {
         switch (p) {
-            case Priority::High: return "высокий";
-            case Priority::Medium: return "средний";
-            case Priority::Low: return "низкий";
+            case Request::Priority::High: return "высокий";
+            case Request::Priority::Medium: return "средний";
+            case Request::Priority::Low: return "низкий";
         }
         return "?";//значение которого нет среди трёх
     }
@@ -23,7 +23,7 @@ int Request::getId() const {
 double Request::getArrivalTime() const {
     return m_arrivalTime;
 }
-Priority Request::getPriority() const {
+Request::Priority Request::getPriority() const {
     return m_priority;
 }
 std ::ostream& operator << (std::ostream& os, const Request& req) {

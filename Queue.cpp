@@ -1,5 +1,5 @@
 #include "Queue.h"
-#include <stdexcept>
+#include "Exceptions.h"
 
 Queue::Queue() : m_head(nullptr), m_tail(nullptr), m_size(0) {}
 Queue::~Queue() {
@@ -20,7 +20,7 @@ void Queue::push(const Request& req) {
     Node* newNode = new Node(req);
     Node* prev = nullptr;
     Node* cur = m_head;
-    while (cur != nullptr && cur->m_data.getPriority() >= req.getPriority()) {//пропускаем всех
+    while (cur != nullptr && cur->m_data.getPriority()->weight() >= req.getPriority()->weight()) {//пропускаем всех
         prev = cur;
         cur = cur->m_next;
     }

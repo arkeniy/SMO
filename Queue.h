@@ -3,14 +3,6 @@
 
 #include "Node.h"
 #include <cstddef>
-#include <stdexcept>
-
-class QueueException : public std::exception {
-    public:
-    const char* what() const noexcept override {
-        return "Очередь пуста";
-    }
-};
 
 class Queue {
 private:

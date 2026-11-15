@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "Exceptions.h"
 
 #include <iostream>
 #include <QHBoxLayout>
@@ -7,13 +8,8 @@
 #include <QTextStream>
 
 namespace {
-    QString priorityText(Request::Priority p) {
-        switch (p) {
-            case Request::Priority::High:   return "высокий";
-            case Request::Priority::Medium: return "средний";
-            case Request::Priority::Low:    return "низкий";
-        }
-        return "?";
+    QString priorityText(const PriorityBase* p) {
+        return QString::fromUtf8(p->name());
     }
 }
 

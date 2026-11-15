@@ -6,6 +6,7 @@
 #include <QString>
 #include <QFormLayout>
 #include <QTextStream>
+#include <QFileDialog>
 
 namespace {
     QString priorityText(const PriorityBase* p) {
@@ -39,6 +40,8 @@ m_exponential(false)
     m_lawBox = new QComboBox(this);
     m_lawBox->addItem("Равномерный");
     m_lawBox->addItem("Экспоненциальный");
+    m_saveButton = new QPushButton("Сохранить конфигурацию", this);
+    m_loadButton = new QPushButton("Загрузить конфигурацию",this);
 
     m_minArrival ->setRange(0.1,60.0);
     m_minArrival ->setValue(1.0);
@@ -70,6 +73,8 @@ m_exponential(false)
     paramsLayout ->addRow("Макс. интервал обслуживания", m_maxService);
 
     mainLayout->addLayout(paramsLayout);
+    mainLayout->addWidget(m_saveButton);
+    mainLayout->addWidget(m_loadButton);
     mainLayout->addWidget(m_startButton);
     mainLayout->addWidget(m_stopButton);
     mainLayout->addWidget(m_statusLabel);
@@ -78,6 +83,8 @@ m_exponential(false)
     connect(m_startButton, &QPushButton::clicked,this,&MainWindow::onStartClicked);
     connect(m_stopButton, &QPushButton::clicked,this,&MainWindow::onStopClicked);
     connect(m_timer, &QTimer::timeout,this,&MainWindow::onTimerStep);
+    connect(m_saveButton, &QPushButton::clicked,this,&MainWindow::onSaveClicked);
+    connect(m_loadButton, &QPushButton::clicked,this,&MainWindow::onLoadClicked);
 }
 
 MainWindow::~MainWindow(){}
@@ -151,6 +158,83 @@ void MainWindow::onStopClicked() {
         out << "---Симуляция остановлена---\n";
     }
 }
+
+void MainWindow::onSaveClicked() {
+    QString fileName = QFileDialog::getSaveFileName(
+        this, "Сохранить конфигурацию","config.txt", "Текст(*.txt);;Все файлы (*)");
+    if (fileName.isEmpty()) {
+        return;
+    }
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return;
+    }
+    QTextStream out(&file);
+    out << "channels=" << m_channelBox->value() << "\n";
+    out << "capacity=" << m_maxQueueBox->value() << "\n";
+    out << "minArrival=" << m_minArrival->value() << "\n";
+    out << "maxArrival=" << m_maxArrival->value() << "\n";
+    out << "minService=" << m_minService->value() << "\n";
+    out << "maxService=" << m_maxService->value() << "\n";
+    out << "law=" << m_lawBox->currentIndex() << "\n";
+}
+
+void MainWindow::onLoadClicked() {
+    QString fileName = QFileDialog::getOpenFileName(
+        this,"Загрузить конфигурацию", "config.txt","Текст (*txt);;Все файлы (*)");
+    if (fileName.isEmpty()) {
+        return;
+    }
+    try {
+        QFile file(fileName);
+        if (!file.open(QIODevice::ReadOnly)) {
+            throw ConfigException("Не удалось открыть файл");
+        }
+        QTextStream in(&file);
+        while (!in.atEnd()) {
+            QString line = in.readLine().trimmed();
+            if (line.isEmpty()) {
+                continue;
+            }
+            QStringList parts = line.split("=");
+            if (parts.size() != 2) {
+                throw ConfigException("Некорректная строка конфигурации");
+            }
+            QString key = parts[0].trimmed();
+            QString value = parts[1].trimmed();
+            bool ok = false;
+            if (key == "channels"){
+                m_channelBox->setValue(value.toInt(&ok));
+            }
+            else if (key == "capacity") {
+                m_maxQueueBox->setValue(value.toInt(&ok));
+            } else if (key == "minArrival") {
+                m_minArrival->setValue(value.toDouble(&ok));
+            } else if (key == "maxArrival") {
+                m_maxArrival->setValue(value.toDouble(&ok));
+            } else if (key == "minService") {
+                m_minService->setValue(value.toDouble(&ok));
+            } else if (key == "maxService") {
+                m_maxService->setValue(value.toDouble(&ok));
+            } else if (key == "law") {
+                m_lawBox->setCurrentIndex(value.toInt(&ok));
+            }
+            if (!ok) {
+                throw ConfigException("Неккоректное значение в конфигурации");
+            }
+        }
+        if (m_minArrival->value() > m_maxArrival->value()) {
+            throw ConfigException("Мин. интервал прихода больше максимального");
+        }
+        if (m_minService->value() > m_maxService->value()) {
+            throw ConfigException("Мин. интервал обслуживания больше максимального");
+        }
+        m_statusLabel->setText("Конфигурация загружена");
+    }catch (const ConfigException& e) {
+        m_statusLabel->setText(QString("Ошибка: ") + QString::fromUtf8(e.what()));
+    }
+}
+
 void MainWindow::onTimerStep() {
     m_currentTime += 1.0;
 

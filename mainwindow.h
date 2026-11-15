@@ -26,14 +26,18 @@ class MainWindow : public QMainWindow {
     void onStartClicked();
     void onStopClicked();
     void onTimerStep();
+    void onSaveClicked();
 
     private:
     void validateParameters() const;
     double nextArrivalInterval();
+    void onLoadClicked();
     std:: mt19937 m_gen;
     QFile *m_logFile;
     QPushButton *m_startButton;
     QPushButton *m_stopButton;
+    QPushButton *m_saveButton;
+    QPushButton *m_loadButton;
     QDoubleSpinBox *m_minArrival;
     QDoubleSpinBox *m_maxArrival;
     QDoubleSpinBox *m_minService;

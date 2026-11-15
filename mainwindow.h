@@ -4,6 +4,7 @@
 #include <random>
 #include <vector>
 #include <QSpinBox>
+#include <QComboBox>
 #include <QMainWindow>
 #include <QTimer>
 #include <QPushButton>
@@ -28,6 +29,7 @@ class MainWindow : public QMainWindow {
 
     private:
     void validateParameters() const;
+    double nextArrivalInterval();
     std:: mt19937 m_gen;
     QFile *m_logFile;
     QPushButton *m_startButton;
@@ -39,6 +41,7 @@ class MainWindow : public QMainWindow {
     QLabel *m_statusLabel;
     QSpinBox *m_channelBox;
     QSpinBox *m_maxQueueBox;
+    QComboBox *m_lawBox;
 
     QTimer *m_timer;
     Queue m_queue;
@@ -57,5 +60,6 @@ class MainWindow : public QMainWindow {
     m_minServiceValue,
     m_maxServiceValue,
     m_totalWaitTime;
+    bool m_exponential;
 };
 #endif //SMO_MAINWINDOW_H

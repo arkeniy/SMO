@@ -25,7 +25,8 @@ m_nextArrivalTime(0.0),
 m_minArrivalValue(0.0), m_maxArrivalValue(0.0),
 m_minServiceValue(0.0),m_maxServiceValue(0.0),
 m_gen(std::random_device{}()),
-m_totalWaitTime(0.0)
+m_totalWaitTime(0.0),
+m_exponential(false)
 {
     m_startButton = new QPushButton("Старт симуляции", this);
     m_stopButton = new QPushButton("Остановка симуляции", this);
@@ -35,6 +36,9 @@ m_totalWaitTime(0.0)
     m_minService = new QDoubleSpinBox(this);
     m_channelBox = new QSpinBox(this);
     m_maxQueueBox = new QSpinBox(this);
+    m_lawBox = new QComboBox(this);
+    m_lawBox->addItem("Равномерный");
+    m_lawBox->addItem("Экспоненциальный");
 
     m_minArrival ->setRange(0.1,60.0);
     m_minArrival ->setValue(1.0);
@@ -61,6 +65,7 @@ m_totalWaitTime(0.0)
     paramsLayout ->addRow("Ёмкость очереди", m_maxQueueBox);
     paramsLayout ->addRow("Мин. интервал прихода", m_minArrival);
     paramsLayout ->addRow("Макс. интервал прихода", m_maxArrival);
+    paramsLayout ->addRow("Закон прихода",m_lawBox);
     paramsLayout ->addRow("Мин. интервал обслуживания", m_minService);
     paramsLayout ->addRow("Макс. интервал обслуживания", m_maxService);
 
@@ -86,6 +91,16 @@ void MainWindow::validateParameters() const {
     }
 }
 
+double MainWindow::nextArrivalInterval() {
+    double mean = (m_minArrivalValue + m_maxArrivalValue) / 2.0;
+    if (m_exponential) {
+     std::exponential_distribution<double> dist(1.0 / mean);
+        return dist(m_gen);
+    }
+    std::uniform_real_distribution<double> dist(m_minArrivalValue, m_maxArrivalValue);
+    return dist(m_gen);
+}
+
 void MainWindow::onStartClicked() {
     try {
         validateParameters();
@@ -107,11 +122,12 @@ void MainWindow::onStartClicked() {
     m_maxServiceValue = m_maxService->value();
     m_maxQueueValue = m_maxQueueBox->value();
 
+    m_exponential = (m_lawBox->currentIndex() == 1);
+
     m_currentTime = 0;
     m_requestId = 1;
 
-    std::uniform_real_distribution<double> dist(m_minArrivalValue, m_maxArrivalValue);
-    double interval = dist(m_gen);
+    double interval = nextArrivalInterval();
     m_nextArrivalTime = m_currentTime + interval;
 
     if (m_logFile -> isOpen()) {
@@ -121,6 +137,7 @@ void MainWindow::onStartClicked() {
     QTextStream out(m_logFile);
     out << "---Старт симуляции---\n";
     out << "Интервал прихода: " << m_minArrivalValue << " - " << m_maxArrivalValue << " c\n";
+    out << "Закон прихода: " << m_lawBox->currentText() << "\n";
     out << "Интервал обслуживания: " << m_minServiceValue << " - " << m_maxServiceValue << " с\n";
     out << "Ёмкость очереди: " << m_maxQueueValue << " заявок\n";
     m_timer->start(1000);
@@ -170,8 +187,7 @@ void MainWindow::onTimerStep() {
             m_rejectedCount++;
         }
 
-        std::uniform_real_distribution<double> dist(m_minArrivalValue, m_maxArrivalValue);
-        double interval = dist(m_gen);
+        double interval = nextArrivalInterval();
         m_nextArrivalTime = m_currentTime + interval;
     }
 

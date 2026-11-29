@@ -2,6 +2,7 @@
 #define SMO_MAINWINDOW_H
 
 #include <random>
+#include <memory>
 #include <vector>
 #include <QSpinBox>
 #include <QComboBox>
@@ -14,6 +15,7 @@
 
 #include "Queue.h"
 #include "ServiceChannel.h"
+#include "ArrivalLaw.h"
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -27,11 +29,10 @@ class MainWindow : public QMainWindow {
     void onStopClicked();
     void onTimerStep();
     void onSaveClicked();
+    void onLoadClicked();
 
     private:
     void validateParameters() const;
-    double nextArrivalInterval();
-    void onLoadClicked();
     std:: mt19937 m_gen;
     QFile *m_logFile;
     QPushButton *m_startButton;
@@ -64,6 +65,6 @@ class MainWindow : public QMainWindow {
     m_minServiceValue,
     m_maxServiceValue,
     m_totalWaitTime;
-    bool m_exponential;
+    std::unique_ptr<ArrivalLaw> m_arrivalLaw;
 };
 #endif //SMO_MAINWINDOW_H

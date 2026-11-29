@@ -19,6 +19,8 @@ add_executable(SMO main.cpp
         ServiceChannel.cpp
         mainwindow.h
         mainwindow.cpp
-        Exceptions.h)
+        Exceptions.h
+        ArrivalLaw.h
+        ArrivalLaw.cpp)
 
 target_link_libraries(SMO PRIVATE Qt6::Core Qt6::Widgets)

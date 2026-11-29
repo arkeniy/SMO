@@ -26,8 +26,7 @@ m_nextArrivalTime(0.0),
 m_minArrivalValue(0.0), m_maxArrivalValue(0.0),
 m_minServiceValue(0.0),m_maxServiceValue(0.0),
 m_gen(std::random_device{}()),
-m_totalWaitTime(0.0),
-m_exponential(false)
+m_totalWaitTime(0.0)
 {
     m_startButton = new QPushButton("Старт симуляции", this);
     m_stopButton = new QPushButton("Остановка симуляции", this);
@@ -98,16 +97,6 @@ void MainWindow::validateParameters() const {
     }
 }
 
-double MainWindow::nextArrivalInterval() {
-    double mean = (m_minArrivalValue + m_maxArrivalValue) / 2.0;
-    if (m_exponential) {
-     std::exponential_distribution<double> dist(1.0 / mean);
-        return dist(m_gen);
-    }
-    std::uniform_real_distribution<double> dist(m_minArrivalValue, m_maxArrivalValue);
-    return dist(m_gen);
-}
-
 void MainWindow::onStartClicked() {
     try {
         validateParameters();
@@ -129,12 +118,18 @@ void MainWindow::onStartClicked() {
     m_maxServiceValue = m_maxService->value();
     m_maxQueueValue = m_maxQueueBox->value();
 
-    m_exponential = (m_lawBox->currentIndex() == 1);
+    /*m_exponential = (m_lawBox->currentIndex() == 1);*/
+    double mean = (m_minArrivalValue + m_maxArrivalValue) / 2.0;
+    if (m_lawBox ->currentIndex()==1) {
+        m_arrivalLaw = std::make_unique<ExponentialArrivalLaw>(mean);
+    }else {
+        m_arrivalLaw = std::make_unique<UniformArrivalLaw>(m_minArrivalValue,m_maxArrivalValue);
+    }
 
     m_currentTime = 0;
     m_requestId = 1;
 
-    double interval = nextArrivalInterval();
+    double interval = m_arrivalLaw ->nextInterval(m_gen);
     m_nextArrivalTime = m_currentTime + interval;
 
     if (m_logFile -> isOpen()) {
@@ -271,7 +266,7 @@ void MainWindow::onTimerStep() {
             m_rejectedCount++;
         }
 
-        double interval = nextArrivalInterval();
+        double interval = m_arrivalLaw ->nextInterval(m_gen);
         m_nextArrivalTime = m_currentTime + interval;
     }
 

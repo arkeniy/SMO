@@ -118,7 +118,6 @@ void MainWindow::onStartClicked() {
     m_maxServiceValue = m_maxService->value();
     m_maxQueueValue = m_maxQueueBox->value();
 
-    /*m_exponential = (m_lawBox->currentIndex() == 1);*/
     double mean = (m_minArrivalValue + m_maxArrivalValue) / 2.0;
     if (m_lawBox ->currentIndex()==1) {
         m_arrivalLaw = std::make_unique<ExponentialArrivalLaw>(mean);

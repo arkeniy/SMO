@@ -1,9 +1,8 @@
 #include "mainwindow.h"
 #include "Exceptions.h"
 
-#include <iostream>
-#include <QHBoxLayout>
 #include <QString>
+#include <QStringList>
 #include <QFormLayout>
 #include <QTextStream>
 #include <QFileDialog>
@@ -58,6 +57,7 @@ m_totalWaitTime(0.0)
     m_statusLabel = new QLabel("Статус: ожидание запуска",this);
     m_timer = new QTimer(this);
     m_logFile = new QFile("simulation_log.txt",this);
+    setWindowTitle("Моделирование СМО — курсовая работа");
 
     QWidget *centralWidget = new QWidget(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
@@ -155,7 +155,7 @@ void MainWindow::onStopClicked() {
 
 void MainWindow::onSaveClicked() {
     QString fileName = QFileDialog::getSaveFileName(
-        this, "Сохранить конфигурацию","config.txt", "Текст(*.txt);;Все файлы (*)");
+        this, "Сохранить конфигурацию", "config.txt", "Текст (*.txt);;Все файлы (*)");
     if (fileName.isEmpty()) {
         return;
     }
@@ -175,7 +175,7 @@ void MainWindow::onSaveClicked() {
 
 void MainWindow::onLoadClicked() {
     QString fileName = QFileDialog::getOpenFileName(
-        this,"Загрузить конфигурацию", "config.txt","Текст (*txt);;Все файлы (*)");
+        this, "Загрузить конфигурацию", "config.txt", "Текст (*.txt);;Все файлы (*)");
     if (fileName.isEmpty()) {
         return;
     }
@@ -214,7 +214,7 @@ void MainWindow::onLoadClicked() {
                 m_lawBox->setCurrentIndex(value.toInt(&ok));
             }
             if (!ok) {
-                throw ConfigException("Неккоректное значение в конфигурации");
+                throw ConfigException("Некорректное значение в конфигурации");
             }
         }
         if (m_minArrival->value() > m_maxArrival->value()) {

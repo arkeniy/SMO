@@ -19,7 +19,7 @@ double ExponentialArrivalLaw::nextInterval(std::mt19937 &gen) const {
 }
 
 const char* ExponentialArrivalLaw::name() const {
-    return "эскпоненциальный";
+    return "экспоненциальный";
 }
 
 

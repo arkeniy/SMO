@@ -1,5 +1,4 @@
 #include "ServiceChannel.h"
-#include <stdexcept>
 
 ServiceChannel::ServiceChannel() : m_isBusy(false), m_serviceEndTime(0.0), m_currentRequest() {}
 void ServiceChannel::takeRequest(const Request &req, double currentTime, double serviceDuration) {
